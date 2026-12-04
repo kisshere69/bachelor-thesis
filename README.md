@@ -30,18 +30,14 @@ The main objectives of the practical work are:
 
 The research will focus on four primary network performance metrics:
 ```
-  -----------------------------------------------------------------------
+  -------------------------------------------------------------------------------------------------
   Metric                              Description
-  ----------------------------------- -----------------------------------
+  ----------------------------------- -------------------------------------------------------------
   Latency                             Round-trip time (RTT)
-
   Jitter                              Variation in packet delay
-
   Packet Loss                         Percentage of packets not received
-
-  Throughput                          Amount of data successfully
-                                      transferred per unit of time
-  -----------------------------------------------------------------------
+  Throughput                          Amount of data successfully transferred per unit of time
+  -------------------------------------------------------------------------------------------------
 ```
 
 The experiment will compare two configurations:
@@ -54,12 +50,14 @@ conditions and network loads.
 
 ## Technology Stack
 ```
+  --------------------------------------------------------------------------
   Technology                     Purpose
-  ------------------------------ -------------------------------------------
+  --------------------------------------------------------------------------
   Docker Desktop                 Container runtime and network environment
   Docker Compose                 Container and network orchestration
   Linux                          Software router operating system
   Linux Traffic Control (`tc`)   QoS configuration
+  TBF                            Bandwidth limiting for Baseline testing
   HTB                            Hierarchical bandwidth allocation
   FQ-CoDel                       Queue management
   iperf3                         Throughput and UDP performance testing
@@ -79,4 +77,5 @@ The results will be used to evaluate the research hypothesis, identify
 performance trade-offs and document the limitations of a single-host
 virtual network environment.
 
-**Project Status:** Initial setup and documentation search.
+## Project Status
+Active phase of architecture testing and QoS mechanisms implementation.
