@@ -1,0 +1,80 @@
+Baseline test 4. Network without QoS. Concurrent Traffic. Latency under load.
+
+Objective: After the third test, evaluate the latency under load. The ping command runs for 70 seconds.
+Point of restriction: Router 1, interface eth1 (10.0.0.2/29).
+
+---------------------------------------------------------------------------------------
+Traffic source	 Traffic type	Protocol    Load			Traffic destination
+---------------------------------------------------------------------------------------
+Client1		 Real-time	UDP	    	2 Mbit/s			:5201
+Client2		 Interactive	UDP         5 Mbit/s			:5202
+Client3		 Bulk		TCP         	Maximal possible	:5203
+---------------------------------------------------------------------------------------
+
+
+Setting the bandwidth to 20 Mbit/s:
+$ docker exec router1 tc qdisc replace dev eth1 root tbf rate 20mbit burst 32kb latency 50ms
+
+
+Test 1. Real-time traffic (Client1):
+
+docker exec client1 iperf3 \
+  -c 192.168.20.10 \
+  -p 5201 \
+  -u -b 2M \
+  -t 65 -O 5 -i 1 \
+  -J > measurements/baseline-test-4-realtime.json
+
+Test 2. Interactive traffic (Client 2):
+
+docker exec client2 iperf3 \
+  -c 192.168.20.10 \
+  -p 5202 \
+  -u -b 5M \
+  -t 65 -O 5 -i 1 \
+  -J > measurements/baseline-test-4-interactive.json
+
+Test 3. Bulk traffic (Client3):
+
+docker exec client3 iperf3 \
+  -c 192.168.20.10 \
+  -p 5203 \
+  -t 65 -O 5 -i 1 \
+  -J > measurements/baseline-test-4-bulk.json
+
+
+Ping check with a timestamp (the -D flag):
+$ docker exec client1 ping -D -i 0.2 -c 350 192.168.20.10
+
+Ping results:
+350 packets transmitted, 350 received, 0% packet loss, time 70101ms
+rtt min/avg/max/mdev = 0.049/49.216/62.545/14.194 ms
+
+
+TBF counters:
+$ docker exec router1 tc -s qdisc show dev eth1
+qdisc tbf 8001: root refcnt 17 rate 20Mbit burst 32Kb lat 50ms 
+ Sent 195241432 bytes 130547 pkt (dropped 88, overlimits 167826 requeues 0) 
+ backlog 0b 0p requeues 0
+
+
+iperf3 results:
+-------------------------------------------------------------------------------------------------------
+Indicator 					Real-time (UDP) 		Interactive (UDP) 		Bulk (TCP)
+-------------------------------------------------------------------------------------------------------
+Sent speed 				2 Mbit/s 				5 Mbit/s 				12.254 Mbit/s
+Received speed 			1.997 Mbit/s 			4.995 Mbit/s 			12.460 Mbit/s
+Losses 					0.125% 				0.100%				N/A
+Jitter (receiver) 			2.427 ms 				1.911 ms				N/A
+TCP retransmits 			N/A					N/A 					273
+TCP mean RTT (iperf) 		N/A 					N/A 					54.523 ms
+-------------------------------------------------------------------------------------------------------
+
+
+The UDP streams received virtually all the requested bandwidth: approximately 2 Mbit/s and 5 Mbit/s.
+The TCP stream occupied the remaining available capacity — about 12.46 Mbit/s.
+The total rate reached 19.452 Mbit/s, which aligns well with the 20 Mbit/s TBF limit.
+
+
+
+

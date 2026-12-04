@@ -1,0 +1,23 @@
+Baseline test. Network without QoS.
+
+Objective: To measure the performance of a network in which all flows compete for shared bandwidth, without any experimental classification or prioritization.
+Bottleneck location: Router 1, interface eth1 (10.0.0.2/29).
+
+Setting the bandwidth to 20 Mbit/s:
+$ docker exec router1 tc qdisc replace dev eth1 root tbf rate 20mbit burst 32kb latency 50ms
+
+Running iperf3 for 65 seconds (with a 5-second warm-up timeout):
+$ docker exec client1 iperf3 \
+  -c 192.168.20.10 \
+  -t 65 \
+  -O 5 \
+  -J > measurements/tcp-baseline-run1.json
+
+TBF check:
+$ docker exec router1 tc -s qdisc show dev eth1
+
+Output:
+
+qdisc tbf 8001: root refcnt 17 rate 20Mbit burst 32Kb lat 50ms 
+ Sent 175356537 bytes 115846 pkt (dropped 25, overlimits 70255 requeues 0) 
+ backlog 0b 0p requeues 0
