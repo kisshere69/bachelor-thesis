@@ -1,0 +1,24 @@
+Baseline test 2. Network without QoS. Offered load 25 Mbit/s.
+
+Objective: Following the initial test, evaluate UDP behavior under congestion with an offered load set to 25 Mbit/s.
+Point of rate limiting: Router 1, interface eth1 (10.0.0.2/29).
+
+Setting the bandwidth limit to 20 Mbit/s:
+$ docker exec router1 tc qdisc replace dev eth1 root tbf rate 20mbit burst 32kb latency 50ms
+
+Running iperf3 for 65 seconds (with a 5-second warm-up timeout):
+$ docker exec client1 iperf3 \
+  -c 192.168.20.10 \
+  -u \
+  -b 25M \
+  -t 65 \
+  -O 5 \
+  -J > measurements/udp-baseline-25m-run2.json
+
+TBF check:
+$ docker exec router1 tc -s qdisc show dev eth1
+
+Output TBF:
+qdisc tbf 8001: root refcnt 17 rate 20Mbit burst 32Kb lat 50ms 
+ Sent 876282172 bytes 584484 pkt (dropped 100537, overlimits 1306112 requeues 0) 
+ backlog 0b 0p requeues 0

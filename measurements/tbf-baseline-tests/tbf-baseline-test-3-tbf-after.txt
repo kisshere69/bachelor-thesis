@@ -1,0 +1,3 @@
+qdisc tbf 8001: root refcnt 17 rate 20Mbit burst 32Kb lat 50ms 
+ Sent 1071847552 bytes 714668 pkt (dropped 100657, overlimits 1475477 requeues 0) 
+ backlog 0b 0p requeues 0
