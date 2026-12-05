@@ -1,0 +1,107 @@
+QoS Test 2. Concurrent Traffic under HTB QoS. Initial Validation.
+
+1. Objective:
+   Validate the HTB QoS configuration under simultaneous Real-time,
+   Interactive and Bulk traffic. Observe traffic distribution across
+   configured HTB classes and evaluate throughput, packet loss and jitter.
+
+2. Point of restriction:
+   Router1, interface eth1 (10.0.0.2/29).
+
+3. Traffic configuration:
+   -----------------------------------------------------------------------
+   Traffic source   Traffic type   Protocol   Load       Destination port
+   -----------------------------------------------------------------------
+   Client1          Real-time      UDP        2 Mbit/s   5201
+   Client2          Interactive    UDP        5 Mbit/s   5202
+   Client3          Bulk           TCP        Maximum    5203
+   -----------------------------------------------------------------------
+
+4. QoS configuration:
+   HTB root bandwidth: 20 Mbit/s
+   Real-time class (1:10): 5 Mbit/s, priority 0
+   Interactive class (1:20): 10 Mbit/s, priority 1
+   Bulk class (1:30): 5 Mbit/s, priority 2
+   Queue discipline: FQ-CoDel
+   Bandwidth borrowing: enabled, up to 20 Mbit/s per class.
+
+5. QoS tests: 180 seconds, with 5-second warm-up omitted.
+   All 3 traffic streams were executed simultaneously.
+
+Real-time traffic (Client 1):
+
+docker exec client1 iperf3 \
+-c 192.168.20.10 \
+-p 5201 \
+-u -b 2M -t 180 -O 5 \
+-J > measurements/htb-qos-tests/htb-test-2-realtime.json
+
+Interactive traffic (Client 2)
+
+docker exec client2 iperf3 \
+-c 192.168.20.10 \
+-p 5202 \
+-u -b 5M \
+-t 180 -O 5 \
+-J > measurements/htb-qos-tests/htb-test-2-interactive.json
+
+Bulk traffic (Client 3)
+
+docker exec client3 iperf3 \
+-c 192.168.20.10 \
+-p 5203 \
+-t 180 -O 5 \
+-J > measurements/htb-qos-tests/htb-test-2-bulk.json
+
+6. iperf3 results:
+   -----------------------------------------------------------------------
+   Indicator              Real-time    Interactive    Bulk
+                          (UDP)        (UDP)          (TCP)
+   -----------------------------------------------------------------------
+   Sender throughput      2.000 Mbit/s 5.000 Mbit/s   12.274 Mbit/s
+   Receiver throughput    2.000 Mbit/s 5.000 Mbit/s   12.291 Mbit/s
+   Packet loss            0%           0%             N/A
+   Jitter                 0.006 ms     0.006 ms       N/A
+   TCP retransmissions    N/A          N/A            8,431
+   -----------------------------------------------------------------------
+
+   Combined receiver throughput: approximately 19.291 Mbit/s.
+
+7. HTB class counters after the test:
+   -----------------------------------------------------------------------
+   Class          Sent bytes      Sent packets    Overlimits   Dropped
+   -----------------------------------------------------------------------
+   Root (1:1)     932,991,423     619,934         62,888       0
+   Real-time      88,758,040      59,574          0            0
+   Interactive    234,748,194     157,553         1            0
+   Bulk           609,485,189     402,807         89,061       0
+   -----------------------------------------------------------------------
+
+   HTB borrowing:
+   Real-time:   0 borrowed
+   Interactive: 0 borrowed
+   Bulk:        61,911 borrowed
+
+   FQ-CoDel leaf qdisc drops during this test:
+   Real-time:   0
+   Interactive: 0
+   Bulk:        1,719
+
+   The 1,719 new Bulk drops were recorded by the Bulk FQ-CoDel leaf qdisc.
+   No new drops were recorded in the Real-time or Interactive classes.
+   The final Bulk leaf snapshot reported last delay (ldelay) values of
+   4.59 ms and 8.09 ms for its active flow queues.
+
+8. HTB counter deltas during the test:
+   -----------------------------------------------------------------------
+   Class          Delta bytes     Delta packets
+   -----------------------------------------------------------------------
+   Root (1:1)     463,840,875     308,196
+   Real-time      47,592,136      31,942
+   Interactive    118,979,526     79,853
+   Bulk           297,269,213     196,401
+   -----------------------------------------------------------------------
+
+   The child class byte and packet deltas exactly match the root HTB
+   counter deltas. This confirms that the measured traffic was accounted
+   for across the configured HTB classes.

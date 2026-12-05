@@ -1,0 +1,143 @@
+QoS Test 3. Concurrent Traffic under HTB QoS. Formal Test.
+
+1.  Objective: Evaluate the configured HTB QoS policy under simultaneous
+    Real-time, Interactive and Bulk traffic. Measure throughput, UDP
+    packet loss, jitter, TCP retransmissions and end-to-end RTT under
+    load. This test uses the same traffic profiles and 65-second
+    duration as Baseline Test 4.
+
+2.  Point of restriction: 
+    Router1, interface eth1 (10.0.0.2/29).
+
+3.  Traffic configuration:
+
+    Traffic source Traffic type Protocol Load Destination port
+    -----------------------------------------------------------------------
+    Node        Traffic type        Protocol    Load         Destination
+    -----------------------------------------------------------------------
+    Client1     Real-time           UDP         2 Mbit/s     5201 
+    Client2     Interactive         UDP         5 Mbit/s     5202 
+    Client3     Bulk                TCP         Maximum      5203 
+    -----------------------------------------------------------------------
+
+4. QoS configuration:
+   HTB root bandwidth: 20 Mbit/s
+   Real-time class (1:10): 5 Mbit/s, priority 0
+   Interactive class (1:20): 10 Mbit/s, priority 1
+   Bulk class (1:30): 5 Mbit/s, priority 2
+   Queue discipline: FQ-CoDel
+   Bandwidth borrowing: enabled, up to 20 Mbit/s per class.
+
+   Traffic classification:
+   UDP destination port 5201 -> class 1:10 (Real-time)
+   UDP destination port 5202 -> class 1:20 (Interactive)
+   TCP destination port 5203 -> class 1:30 (Bulk)
+
+5. QoS tests: 65 seconds, with a 5-second warm-up omitted.
+   All 3 traffic streams were executed simultaneously.
+
+   Real-time traffic (Client 1):
+
+   docker exec client1 iperf3 \
+   -c 192.168.20.10 \
+   -p 5201 \
+   -u -b 2M -t 65 -O 5 \
+   -J > measurements/htb-qos-tests/htb-test-3-realtime.json
+
+   Interactive traffic (Client 2):
+
+   docker exec client2 iperf3 \
+   -c 192.168.20.10 \
+   -p 5202 \
+   -u -b 5M -t 65 -O 5 \
+   -J > measurements/htb-qos-tests/htb-test-3-interactive.json
+
+   Bulk traffic (Client 3):
+
+   docker exec client3 iperf3 \
+   -c 192.168.20.10 \
+   -p 5203 \
+   -t 65 -O 5 \
+   -J > measurements/htb-qos-tests/htb-test-3-bulk.json
+
+   Ping measurement during simultaneous traffic:
+
+   ping -n -i 0.2 -c 325 192.168.20.10
+
+6. iperf3 results:
+   -----------------------------------------------------------------------
+   Indicator              Real-time    Interactive    Bulk
+                          (UDP)        (UDP)          (TCP)
+   -----------------------------------------------------------------------
+   Sender throughput      ~2.000       ~5.000         12.373 Mbit/s
+   Receiver throughput    1.9999       4.9998         12.389 Mbit/s
+   Packet loss             0%           0%             N/A
+   Jitter                  0.0109 ms    0.0096 ms      N/A
+   TCP retransmissions     N/A          N/A            2,937
+   TCP mean RTT            N/A          N/A            9.463 ms
+   -----------------------------------------------------------------------
+
+   Combined receiver throughput: approximately 19.389 Mbit/s.
+
+7. Ping results during simultaneous traffic:
+   -----------------------------------------------------------------------
+   Indicator                         Result
+   -----------------------------------------------------------------------
+   Packets transmitted               325
+   Packets received                  325
+   Packet loss                       0%
+   Minimum RTT                       0.065 ms
+   Average RTT                       2.383 ms
+   Maximum RTT                       8.228 ms
+   RTT standard deviation (mdev)      1.639 ms
+   -----------------------------------------------------------------------
+
+8. HTB class counters after the test:
+   -----------------------------------------------------------------------
+   Class          Sent bytes      Sent packets    Overlimits   Class drops
+   -----------------------------------------------------------------------
+   Root (1:1)     713,950,923     475,690         49,659       0
+   Real-time      72,032,744      48,348          0            0
+   Interactive    180,081,584     120,864         0            0
+   Bulk           461,836,595     306,478         71,653       0
+   -----------------------------------------------------------------------
+
+   HTB borrowing:
+   Real-time:   0 borrowed
+   Interactive: 0 borrowed
+   Bulk:        49,241 borrowed
+
+   FQ-CoDel leaf qdisc drops (post-test cumulative counters):
+   Real-time:   0
+   Interactive: 0
+   Bulk:        2,694
+
+   The pre-test Bulk FQ-CoDel counter was 670 drops. Therefore, the
+   observed increase during the test interval was 2,024 drops.
+   No increase was recorded in the Real-time or Interactive queues.
+
+9. HTB counter deltas during the test:
+   -----------------------------------------------------------------------
+   Class          Delta bytes     Delta packets
+   -----------------------------------------------------------------------
+   Root (1:1)     528,518,248     352,168
+   Real-time      54,024,558      36,261
+   Interactive    135,061,188     90,648
+   Bulk           339,432,502     225,259
+   -----------------------------------------------------------------------
+
+   The child-class byte and packet deltas exactly match the root HTB
+   counter deltas. However, the byte deltas are substantially higher
+   than the traffic volumes reported by the corresponding iperf3 runs.
+   The counter interval may have included additional traffic or test
+   activity. These deltas are retained as diagnostic observations and
+   must not be used as exact per-test throughput measurements.
+
+10. Notes:
+    - All three traffic streams were classified into their configured
+      HTB classes.
+    - iperf3 reported no UDP packet loss for either UDP stream.
+    - FQ-CoDel recorded new drops only in the Bulk queue.
+    - HTB overlimits are shaping/scheduling events, not packet loss.
+    - HTB borrowing was observed in the Bulk class.
+    - The HTB byte-counter deltas require the qualification in Section 9.
