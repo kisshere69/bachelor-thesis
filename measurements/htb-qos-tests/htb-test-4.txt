@@ -1,0 +1,150 @@
+QoS Test 4. Concurrent Traffic under HTB QoS. Formal Repeat Test.
+
+1.  Objective: Repeat the formal concurrent-traffic test to verify the
+    configured HTB QoS policy under simultaneous Real-time, Interactive
+    and Bulk traffic. Measure throughput, UDP packet loss, jitter, TCP
+    retransmissions and end-to-end RTT under load. This test uses the
+    same traffic profiles and 65-second duration as Baseline Test 4
+    and QoS Test 3.
+
+2.  Point of restriction:
+    Router1, interface eth1 (10.0.0.2/29).
+
+3.  Traffic configuration:
+
+    Node        Traffic type        Protocol    Load         Destination
+    -----------------------------------------------------------------------
+    Client1     Real-time           UDP         2 Mbit/s     5201
+    Client2     Interactive         UDP         5 Mbit/s     5202
+    Client3     Bulk                TCP         Maximum      5203
+    -----------------------------------------------------------------------
+
+4. QoS configuration:
+   HTB root bandwidth: 20 Mbit/s
+   Real-time class (1:10): 5 Mbit/s, priority 0
+   Interactive class (1:20): 10 Mbit/s, priority 1
+   Bulk class (1:30): 5 Mbit/s, priority 2
+   Queue discipline: FQ-CoDel
+   Bandwidth borrowing: enabled, up to 20 Mbit/s per class.
+
+   Traffic classification:
+   UDP destination port 5201 -> class 1:10 (Real-time)
+   UDP destination port 5202 -> class 1:20 (Interactive)
+   TCP destination port 5203 -> class 1:30 (Bulk)
+
+5. QoS tests: 65 seconds, with a 5-second warm-up omitted.
+   All 3 traffic streams were executed concurrently. The iperf3
+   processes started within approximately 2 seconds of one another.
+
+   Real-time traffic (Client 1):
+
+   docker exec client1 iperf3 \\
+   -c 192.168.20.10 \\
+   -p 5201 \\
+   -u -b 2M -t 65 -O 5 \\
+   -J > measurements/htb-qos-tests/htb-test-4-realtime.json
+
+   Interactive traffic (Client 2):
+
+   docker exec client2 iperf3 \\
+   -c 192.168.20.10 \\
+   -p 5202 \\
+   -u -b 5M -t 65 -O 5 \\
+   -J > measurements/htb-qos-tests/htb-test-4-interactive.json
+
+   Bulk traffic (Client 3):
+
+   docker exec client3 iperf3 \\
+   -c 192.168.20.10 \\
+   -p 5203 \\
+   -t 65 -O 5 \\
+   -J > measurements/htb-qos-tests/htb-test-4-bulk.json
+
+   Ping measurement during simultaneous traffic:
+
+   ping -n -i 0.2 -c 325 192.168.20.10
+
+6. iperf3 results:
+   -----------------------------------------------------------------------
+   Indicator              Real-time    Interactive    Bulk
+                          (UDP)        (UDP)          (TCP)
+   -----------------------------------------------------------------------
+   Sender throughput      ~1.9999      ~5.0000        12.3086 Mbit/s
+   Receiver throughput    1.9999       4.9997         12.3569 Mbit/s
+   Packet loss             0%           0%             N/A
+   Jitter                  0.0061 ms    0.0082 ms      N/A
+   TCP retransmissions     N/A          N/A            2,970
+   TCP mean RTT            N/A          N/A            9.787 ms
+   -----------------------------------------------------------------------
+
+   Combined receiver throughput: approximately 19.3564 Mbit/s.
+
+7. Ping results during simultaneous traffic:
+   -----------------------------------------------------------------------
+   Indicator                         Result
+   -----------------------------------------------------------------------
+   Packets transmitted               325
+   Packets received                  323
+   Packet loss                       0.615385%
+   Minimum RTT                       0.214 ms
+   Average RTT                       2.611 ms
+   Maximum RTT                       7.728 ms
+   RTT standard deviation (mdev)      1.736 ms
+   -----------------------------------------------------------------------
+
+   Two ICMP replies were not received. The packet loss is reported as
+   measured and is not rounded to zero.
+
+8. HTB class counters after the test:
+   -----------------------------------------------------------------------
+   Class          Sent bytes      Sent packets    Overlimits   Class drops
+   -----------------------------------------------------------------------
+   Root (1:1)     890,005,267     593,000         61,595       0
+   Real-time      90,040,930      60,435          0            0
+   Interactive    225,101,980     151,080         0            0
+   Bulk           574,862,357     381,485         88,879       0
+   -----------------------------------------------------------------------
+
+   HTB borrowing (cumulative post-test counters):
+   Real-time:   0 borrowed
+   Interactive: 0 borrowed
+   Bulk:        61,102 borrowed
+
+   FQ-CoDel leaf qdisc drops (cumulative post-test counters):
+   Real-time:   0
+   Interactive: 0
+   Bulk:        3,353
+
+   The pre-test Bulk FQ-CoDel counter was 2,694 drops. Therefore, the
+   observed increase during the test interval was 659 drops.
+   No increase was recorded in the Real-time or Interactive queues.
+
+9. HTB counter deltas during the test:
+   -----------------------------------------------------------------------
+   Class          Delta bytes     Delta packets    Delta overlimits
+   -----------------------------------------------------------------------
+   Root (1:1)     176,054,344     117,310          11,936
+   Real-time      18,008,186      12,087           0
+   Interactive    45,020,396      30,216           0
+   Bulk           113,025,762     75,007           17,226
+   -----------------------------------------------------------------------
+
+   Bulk borrowed-counter increase: 11,861.
+
+   The child-class byte and packet deltas exactly match the root HTB
+   counter deltas. The counter deltas are router-level accounting
+   observations and should not be treated as exact application payload
+   throughput measurements.
+
+10. Notes:
+    - All three traffic streams were classified into their configured
+      HTB classes; the pre-test filter inspection confirmed the
+      UDP/TCP destination-port mappings.
+    - iperf3 reported no UDP packet loss for either UDP stream.
+    - Ping recorded 2 missing replies out of 325 (0.615385%).
+    - FQ-CoDel recorded 659 new drops in the Bulk queue only.
+    - No new FQ-CoDel drops were recorded in Real-time or Interactive.
+    - HTB overlimits are shaping/scheduling events, not packet loss.
+    - HTB borrowing was observed in the Bulk class.
+    - This was a repeat formal test; it does not change the configured
+      QoS policy or the test traffic profiles.
