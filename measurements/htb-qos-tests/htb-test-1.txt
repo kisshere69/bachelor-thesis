@@ -1,0 +1,85 @@
+QoS Test 1. Concurrent Traffic under HTB QoS. Initial Validation.
+
+1. Objective:
+   Validate the HTB QoS configuration under simultaneous Real-time,
+   Interactive and Bulk traffic. Observe traffic distribution across
+   configured HTB classes and evaluate throughput, packet loss and jitter.
+
+2. Point of restriction:
+   Router1, interface eth1 (10.0.0.2/29).
+
+3. Traffic configuration:
+   -----------------------------------------------------------------------
+   Traffic source   Traffic type   Protocol   Load       Destination port
+   -----------------------------------------------------------------------
+   Client1          Real-time      UDP        2 Mbit/s   5201
+   Client2          Interactive    UDP        5 Mbit/s   5202
+   Client3          Bulk           TCP        Maximum    5203
+   -----------------------------------------------------------------------
+
+4. QoS configuration:
+   HTB root bandwidth: 20 Mbit/s
+   Real-time class (1:10): 5 Mbit/s, priority 0
+   Interactive class (1:20): 10 Mbit/s, priority 1
+   Bulk class (1:30): 5 Mbit/s, priority 2
+   Queue discipline: FQ-CoDel
+   Bandwidth borrowing: enabled, up to 20 Mbit/s per class.
+
+5. QoS tests: 60 seconds. All 3 traffic streams were executed simultaneously.
+
+Real-time traffic (Client 1):
+
+docker exec client1 iperf3 \
+-c 192.168.20.10 \
+-p 5201 \
+-u -b 2M -t 60 \
+-J > measurements/htb-qos-tests/htb-test-1-realtime.json
+
+Interactive traffic (Client 2)
+
+docker exec client2 iperf3 \
+-c 192.168.20.10 \
+-p 5202 \
+-u -b 5M \
+-t 60 \
+-J > measurements/htb-qos-tests/htb-test-1-interactive.json
+
+Bulk traffic (Client 3)
+
+docker exec client3 iperf3 \
+-c 192.168.20.10 \
+-p 5203 \
+-t 60 \
+-J > measurements/htb-qos-tests/htb-test-1-bulk.json
+
+6. iperf3 results:
+   -----------------------------------------------------------------------
+   Indicator              Real-time    Interactive    Bulk
+                          (UDP)        (UDP)          (TCP)
+   -----------------------------------------------------------------------
+   Sender throughput      2.000 Mbit/s 5.000 Mbit/s   12.583 Mbit/s
+   Receiver throughput    2.000 Mbit/s 5.000 Mbit/s   12.408 Mbit/s
+   Packet loss            0%           0%             N/A
+   Jitter                 0.011 ms     0.009 ms       N/A
+   TCP retransmissions    N/A          N/A            2,973
+   -----------------------------------------------------------------------
+
+   Combined receiver throughput: approximately 19.408 Mbit/s.
+
+7. HTB class counters after the test:
+   -----------------------------------------------------------------------
+   Class          Sent bytes      Sent packets    Overlimits   Dropped
+   -----------------------------------------------------------------------
+   Root (1:1)     317,783,691     211,132         22,501       0
+   Real-time      25,729,458      17,271          0            0
+   Interactive    77,179,112      51,800          0            0
+   Bulk           214,875,121     142,061         30,678       0
+   -----------------------------------------------------------------------
+
+   HTB borrowing:
+   Real-time:   0 borrowed
+   Interactive: 0 borrowed
+   Bulk:        21,715 borrowed
+
+   FQ-CoDel leaf qdiscs reported zero packet drops.
+   The final Bulk leaf snapshot reported a last delay (ldelay) of 14.1 ms.
