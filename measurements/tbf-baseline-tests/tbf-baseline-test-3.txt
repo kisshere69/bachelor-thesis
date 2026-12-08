@@ -1,20 +1,23 @@
 Baseline test 3. Network without QoS. Concurrent Traffic.
 
 Objective: Following the second test, evaluate the results for three types of traffic loads passing through Router1, while maintaining the existing 20 Mbit/s bottleneck.
-Point of restriction: Router 1, interface eth1 (10.0.0.2/29).
+Point of restriction: Router 1, interface eth0 (10.0.0.2/29).
 
 ---------------------------------------------------------------------------------------
-Traffic source	 Traffic type	Protocol    Load		Traffic destination
+Traffic source	 Traffic type	     Protocol    Load		      Traffic destination
 ---------------------------------------------------------------------------------------
-Client1		 Real-time	UDP	    2 Mbit/s		:5201
-Client2		 Interactive	UDP         5 Mbit/s		:5202
-Client3		 Bulk		TCP         Maximal possible	:5203
+Client1		       Real-time	        UDP	        2 Mbit/s		:5201
+Client2		       Interactive	      UDP         5 Mbit/s		:5202
+Client3		       Bulk		            TCP         Maximum     :5203
 ---------------------------------------------------------------------------------------
 
+Reset qdisc and TBF counters:
+$ docker exec router1 tc qdisc del dev eth0 root
 
-Setting the bandwidth to 20 Mbit/s:
-$ docker exec router1 tc qdisc replace dev eth1 root tbf rate 20mbit burst 32kb latency 50ms
+Set the bandwidth to 20 Mbit/s:
+$ docker exec router1 tc qdisc add dev eth0 root tbf rate 20mbit burst 32kb latency 50ms
 
+Concurrent tests execution:
 
 Test 1. Real-time traffic (Client1):
 
@@ -23,7 +26,7 @@ docker exec client1 iperf3 \
   -p 5201 \
   -u -b 2M \
   -t 65 -O 5 -i 1 \
-  -J > measurements/baseline-test-3-realtime.json
+  -J > measurements/tbf-baseline-tests/baseline-test-3-realtime.json
 
 Test 2. Interactive traffic (Client 2):
 
@@ -32,7 +35,7 @@ docker exec client2 iperf3 \
   -p 5202 \
   -u -b 5M \
   -t 65 -O 5 -i 1 \
-  -J > measurements/baseline-test-3-interactive.json
+  -J > measurements/tbf-baseline-tests/baseline-test-3-interactive.json
 
 Test 3. Bulk traffic (Client3):
 
@@ -40,29 +43,37 @@ docker exec client3 iperf3 \
   -c 192.168.20.10 \
   -p 5203 \
   -t 65 -O 5 -i 1 \
-  -J > measurements/baseline-test-3-bulk.json
+  -J > measurements/tbf-baseline-tests/baseline-test-3-bulk.json
+
+Test 4. Ping:
+
+docker exec client1 ping -D -i 0.2 -c 325 192.168.20.10
 
 Real-time and Interactive traffic generate a fixed UDP load.
 Bulk traffic uses TCP with automatic rate adaptation and occupies the remaining bandwidth.
 The total UDP load is 7 Mbit/s, while the TCP traffic creates additional contention for the 20 Mbit/s channel.
 
-iperf3 results:
--------------------------------------------------------------------------------------------------------
-Indicator 					Real-time (UDP) 		Interactive (UDP) 		Bulk (TCP)
--------------------------------------------------------------------------------------------------------
-Sent speed			 	2 Mbit/s 				5 Mbit/s 				12.244 Mbit/s
-Received speed			1.999 Mbit/s 			4.998 Mbit/s 			12.249 Mbit/s
-Losses 					17 packets (0.151%) 	33 packets (0.118%) 	N/A
-Jitter (receiver) 			0.0048 ms 			0.0063 ms			N/A
-TCP retransmits 			N/A					N/A 					251
-TCP mean RTT (iperf) 		N/A 					N/A 					55.579 ms
--------------------------------------------------------------------------------------------------------
 
-The combined effective throughput of the three streams is approximately 19.25 Mbit/s, which is close to the 20 Mbit/s limit.
+iperf3 results:
+-------------------------------------------------------------------------------
+Indicator 					Real-time (UDP) 		Interactive (UDP) 		Bulk (TCP)
+-------------------------------------------------------------------------------
+Sent speed			 	  2 Mbit/s 				    5 Mbit/s 				      12.244 Mbit/s
+Received speed			1.999 Mbit/s 			  4.999 Mbit/s 			    12.250 Mbit/s
+Packet loss 				17 packets          22 packets  	        N/A
+Jitter (receiver) 	0.0090 ms 			    0.0077 ms			        N/A
+TCP retransmits 		N/A					        N/A 					        280
+TCP mean RTT        N/A 					      N/A 					        55.271 ms
+-------------------------------------------------------------------------------
+
 
 Key findings:
-- iperf3: All three streams operated successfully and simultaneously. The total effective throughput was about 19.25 Mbit/s against a 20 Mbit/s limit.
-- UDP: Packet loss was minimal — 0.151% for "Real-time" and 0.118% for "Interactive" traffic.
+- iperf3: All three streams operated successfully and simultaneously. 
+- The total effective throughput was about 19.25 Mbit/s against a 20 Mbit/s limit.
+- UDP: Packet loss was minimal — 0.151% for "Real-time" and 0.078% for "Interactive" traffic. 
 - TCP: 12.25 Mbit/s, with 251 retransmissions recorded.
-- Ping: 70 out of 70 responses received; however, latency fluctuated significantly, ranging from ~40–61 ms down to 0.06–0.13 ms. The average value of 39.27 ms is therefore not representative.
-- TBF: An increase of 120 dropped packets was observed. However, the increase in "Sent bytes" does not align with the total volume reported by iperf3. This requires further verification.
+- Jitter was below 0.01 ms for both UDP streams.
+- Ping: All 325 packets were received (0% packet loss). 
+- The average RTT was 52.57 ms, with a minimum of 40.02 ms and a maximum of 62.56 ms.
+- TBF: The qdisc recorded 107 dropped packets and 165,695 overlimits. 
+- The total transmitted volume was approximately 177.17 MB.
