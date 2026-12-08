@@ -2,47 +2,84 @@ Analysis of 1st TCP & UDP-test:
 ------------------------------------------------------------------
 Metric			TCP-test			UDP-test
 ------------------------------------------------------------------
-Offered load		Not set explicitly	25 Mbit/s
-Throughput		19.1 Mbit/s		19.44 Mbit/s
+Offered load	Not set explicitly	25 Mbit/s
+Throughput		19.1 Mbit/s		    19.44 Mbit/s
 Packet loss		Not measured		22.28%
-Retransmissions	148				—
-Jitter			—				0.193 ms
+Retransmissions	148				    —
+Jitter			—				    0.193 ms
 ------------------------------------------------------------------
 
 
 Analysis of 2 TBF counters:
 -------------------------------------------------------------------
-Counter		1st test value 	2nd test value	Meaning
+Counter		    1st test value 	    2nd test value	Meaning
 -------------------------------------------------------------------
-Sent bytes	701,090,661     876,282,172	Sent bytes
-Sent packets	466,886         	584,484		Sent packets
-Dropped		67,041          	100,537		Dropped packets
-Overlimits	920,327         	1,306,112		Overlimit trigerrings
-Requeues	0			0			Repetitive queue
-Backlog		0			0			Empty queue after a test
+Sent bytes	    701,090,661         876,282,172	    Sent bytes
+Sent packets	466,886             584,484		    Sent packets
+Dropped		    67,041          	100,537		    Dropped packets
+Overlimits	    920,327         	1,306,112		Overlimit trigerrings
+Requeues	    0			        0			    Repetitive queue
+Backlog		    0			        0			    Empty queue after a test
 -------------------------------------------------------------------
 
 Analysis & comperison of 2 UDP-tests:
 
 -------------------------------------------------------------------
-Metric				UDP-test 1	UDP-test 2
+Metric				    UDP-test 1	    UDP-test 2
 -------------------------------------------------------------------
 Offered load			25 Mbit/s		25 Mbit/s
-Receiver throughput	19.44 Mbit/s	19.44 Mbit/s
-Packet loss			22.28%		22.28%
-Jitter				0.193 ms		0.187 ms
-Lost Packets			31 250		31 250
+Receiver throughput	    19.44 Mbit/s	19.44 Mbit/s
+Packet loss			    22.28%		    22.28%
+Jitter				    0.193 ms		0.187 ms
+Lost Packets			31 250		    31 250
 -------------------------------------------------------------------
 
-"Overlimits" confirms that the TBF (Token Bucket Filter) was actively limiting the transmission rate. "Dropped" indicates that some packets were discarded.
 
-TCP/IP overhead, TCP congestion control behavior, and the specific characteristics of the virtual environment all affect effective throughput.
-The limit is applied at the queue level and averaged over time; short-term deviations may occur due to bursts and the intervals used for measurement.
+iperf3 results:
+---------------------------------------------------------------------------------------
+Metric                  Real-time UDP     Interactive UDP    Bulk TCP
+---------------------------------------------------------------------------------------
+Receiver throughput     1.9987 Mbit/s     4.9995 Mbit/s       12.2498 Mbit/s
+Jitter                  0.00896 ms        0.00768 ms          —
+Lost packets            17                22                  —
+Total packets           11,232            28,075              —
+Packet loss             0.1515%           0.0784%             —
+TCP retransmissions     —                 —                   280
+TCP mean RTT            —                 —                   55.271 ms
+TCP min/max RTT         —                 —                   45.446 / 62.501 ms
+---------------------------------------------------------------------------------------
 
-TCP automatically adjusts its transmission rate in response to congestion.
-UDP, by contrast, continues to send data at a set rate, which makes packet loss noticeable at the receiving end. With an incoming load of 25 Mbit/s and a TBF limit of 20 Mbit/s, the receiver consistently receives approximately 19.44 Mbit/s, resulting in a loss rate of about 22.28%.
+Combined receiver throughput ~ 19.248 Mbit/s.
 
-TBF is used to create a controlled bottleneck.
-The TBF mechanism frequently restricted packet transmission whenever the available token budget was insufficient to allow for immediate sending.
+Ping measurements during the concurrent test (client1 to server):
+- Packets transmitted: 325
+- Packets received: 325
+- Packet loss: 0%
+- RTT minimum: 40.020 ms
+- RTT average: 52.568 ms
+- RTT maximum: 62.561 ms
+- RTT standard deviation (mdev): 5.512 ms
 
-As a result of the TBF counter tests, the number of dropped packets increased by 33,496, while the "Overlimits" count rose by 385,785.
+
+
+6. Overall conclusion
+-------------------------------------------------------------------
+The TBF experiments demonstrate that the Token Bucket Filter can be
+used to establish a controlled bandwidth bottleneck in the local
+network test environment.
+
+The two repeated UDP overload tests showed consistent behavior:
+with 25 Mbit/s offered to a 20 Mbit/s TBF bottleneck, receiver
+throughput remained approximately 19.44 Mbit/s and packet loss was
+approximately 22.28%.
+
+The concurrent test showed that the combined throughput of real-time,
+interactive, and bulk traffic approached the configured bottleneck
+capacity. However, the UDP flows still experienced some packet loss,
+and the TCP flow recorded retransmissions and increased round-trip
+time under concurrent load.
+
+These results characterize TBF as an aggregate rate-limiting
+mechanism. Unlike a class-based scheduler, the TBF configuration used
+in these tests does not provide separate bandwidth guarantees or
+traffic priorities for the individual flows.
