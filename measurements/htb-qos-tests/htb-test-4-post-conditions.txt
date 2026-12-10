@@ -1,61 +1,48 @@
 $ docker exec router1 tc -s class show dev eth1
 
 class htb 1:1 root rate 20Mbit ceil 20Mbit burst 1600b cburst 1600b
- Sent 890005267 bytes 593000 pkt (dropped 0, overlimits 61595 requeues 0) 
+ Sent 1761696385 bytes 1171751 pkt (dropped 0, overlimits 113972 requeues 0) 
  backlog 0b 0p requeues 0
- lended: 61102 borrowed: 0 giants: 0
- tokens: -151 ctokens: -151
+ lended: 113423 borrowed: 0 giants: 0
+ tokens: 9587 ctokens: 9587
 
 class htb 1:10 parent 1:1 leaf 110: prio 0 rate 5Mbit ceil 20Mbit burst 1600b cburst 1600b
- Sent 90040930 bytes 60435 pkt (dropped 0, overlimits 0 requeues 0) 
+ Sent 227673950 bytes 152811 pkt (dropped 0, overlimits 0 requeues 0) 
  backlog 0b 0p requeues 0
- lended: 60435 borrowed: 0 giants: 0
+ lended: 152811 borrowed: 0 giants: 0
  tokens: 2750 ctokens: 687
 
 class htb 1:20 parent 1:1 leaf 120: prio 1 rate 10Mbit ceil 20Mbit burst 1600b cburst 1600b
- Sent 225101980 bytes 151080 pkt (dropped 0, overlimits 0 requeues 0) 
+ Sent 437336182 bytes 293521 pkt (dropped 0, overlimits 0 requeues 0) 
  backlog 0b 0p requeues 0
- lended: 151080 borrowed: 0 giants: 0
+ lended: 293521 borrowed: 0 giants: 0
  tokens: 1375 ctokens: 687
 
 class htb 1:30 parent 1:1 leaf 130: prio 2 rate 5Mbit ceil 20Mbit burst 1600b cburst 1600b
- Sent 574862357 bytes 381485 pkt (dropped 0, overlimits 88879 requeues 0) 
+ Sent 1096686253 bytes 725419 pkt (dropped 0, overlimits 166675 requeues 0) 
  backlog 0b 0p requeues 0
- lended: 39059 borrowed: 61102 giants: 0
- tokens: -54565 ctokens: 9085
-
-class fq_codel 120:1 parent 120: 
- (dropped 0, overlimits 0 requeues 0) 
- backlog 0b 0p requeues 0
-  deficit -92 count 0 lastcount 0 ldelay 0us
-class fq_codel 130:36a parent 130: 
- (dropped 0, overlimits 0 requeues 0) 
- backlog 0b 0p requeues 0
-  deficit 491 count 1 lastcount 1 ldelay 12.1ms
-class fq_codel 110:1e0 parent 110: 
- (dropped 0, overlimits 0 requeues 0) 
- backlog 0b 0p requeues 0
-  deficit -670 count 0 lastcount 0 ldelay 0us
+ lended: 73910 borrowed: 113423 giants: 0
+ tokens: 30240 ctokens: 9587
 
 ---
 
 $ docker exec router1 tc -s qdisc
 
 qdisc htb 1: root refcnt 17 r2q 10 default 0x30 direct_packets_stat 0 direct_qlen 1000
- Sent 890005267 bytes 593000 pkt (dropped 3353, overlimits 150474 requeues 0) 
+ Sent 1761696385 bytes 1171751 pkt (dropped 6439, overlimits 280647 requeues 0) 
  backlog 0b 0p requeues 0
 qdisc fq_codel 120: parent 1:20 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
- Sent 225101980 bytes 151080 pkt (dropped 0, overlimits 0 requeues 0) 
+ Sent 437336182 bytes 293521 pkt (dropped 0, overlimits 0 requeues 0) 
  backlog 0b 0p requeues 0
-  maxpacket 1490 drop_overlimit 0 new_flow_count 5 ecn_mark 0
+  maxpacket 1490 drop_overlimit 0 new_flow_count 7 ecn_mark 0
   new_flows_len 0 old_flows_len 1
 qdisc fq_codel 130: parent 1:30 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
- Sent 574862357 bytes 381485 pkt (dropped 3353, overlimits 0 requeues 0) 
+ Sent 1096686253 bytes 725419 pkt (dropped 6439, overlimits 0 requeues 0) 
  backlog 0b 0p requeues 0
-  maxpacket 68130 drop_overlimit 0 new_flow_count 1247 ecn_mark 0
-  new_flows_len 0 old_flows_len 1
+  maxpacket 68130 drop_overlimit 0 new_flow_count 790 ecn_mark 0
+  new_flows_len 1 old_flows_len 2
 qdisc fq_codel 110: parent 1:10 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
- Sent 90040930 bytes 60435 pkt (dropped 0, overlimits 0 requeues 0) 
+ Sent 227673950 bytes 152811 pkt (dropped 0, overlimits 0 requeues 0) 
  backlog 0b 0p requeues 0
-  maxpacket 1490 drop_overlimit 0 new_flow_count 5 ecn_mark 0
+  maxpacket 1490 drop_overlimit 0 new_flow_count 10 ecn_mark 0
   new_flows_len 0 old_flows_len 1
