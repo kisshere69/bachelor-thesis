@@ -1,67 +1,56 @@
-Classes after 2nd test:
-
-$ docker exec router1 tc -s class show dev eth1
+]633;E;{   echo "HTB TEST 2 - AFTER"\x3b   date -Ins\x3b   docker exec router1 tc -s class show dev eth1\x3b   docker exec router1 tc -s qdisc show dev eth1\x3b } > measurements/htb-qos-tests/htb-test-2-post-conditions.txt;c6fbcebe-2db2-4232-88cb-776639d9fc7b]633;CHTB TEST 2 - AFTER
+2026-12-10T10:43:46,339270100+02:00
 class htb 1:1 root rate 20Mbit ceil 20Mbit burst 1600b cburst 1600b
- Sent 932991423 bytes 619934 pkt (dropped 0, overlimits 62888 requeues 0) 
+ Sent 1056577474 bytes 702524 pkt (dropped 0, overlimits 66762 requeues 0) 
  backlog 0b 0p requeues 0
- lended: 61911 borrowed: 0 giants: 0
- tokens: 14 ctokens: 14
+ lended: 66590 borrowed: 0 giants: 0
+ tokens: -27 ctokens: -27
 
 class htb 1:10 parent 1:1 leaf 110: prio 0 rate 5Mbit ceil 20Mbit burst 1600b cburst 1600b
- Sent 88758040 bytes 59574 pkt (dropped 0, overlimits 0 requeues 0) 
+ Sent 155641206 bytes 104463 pkt (dropped 0, overlimits 0 requeues 0) 
  backlog 0b 0p requeues 0
- lended: 59574 borrowed: 0 giants: 0
+ lended: 104463 borrowed: 0 giants: 0
  tokens: 2750 ctokens: 687
 
 class htb 1:20 parent 1:1 leaf 120: prio 1 rate 10Mbit ceil 20Mbit burst 1600b cburst 1600b
- Sent 234748194 bytes 157553 pkt (dropped 0, overlimits 1 requeues 0) 
+ Sent 257254598 bytes 172657 pkt (dropped 0, overlimits 0 requeues 0) 
  backlog 0b 0p requeues 0
- lended: 157553 borrowed: 0 giants: 0
+ lended: 172657 borrowed: 0 giants: 0
  tokens: 1375 ctokens: 687
 
 class htb 1:30 parent 1:1 leaf 130: prio 2 rate 5Mbit ceil 20Mbit burst 1600b cburst 1600b
- Sent 609485189 bytes 402807 pkt (dropped 0, overlimits 89061 requeues 0) 
+ Sent 643681670 bytes 425404 pkt (dropped 0, overlimits 98566 requeues 0) 
  backlog 0b 0p requeues 0
- lended: 38139 borrowed: 61911 giants: 0
- tokens: -168545 ctokens: 9045
+ lended: 43616 borrowed: 66590 giants: 0
+ tokens: -14673 ctokens: 7725
 
-class fq_codel 120:32f parent 120: 
+class fq_codel 120:98 parent 120: 
  (dropped 0, overlimits 0 requeues 0) 
  backlog 0b 0p requeues 0
-  deficit -322 count 0 lastcount 0 ldelay 1us
-class fq_codel 130:69 parent 130: 
+  deficit -322 count 0 lastcount 0 ldelay 0us
+class fq_codel 130:253 parent 130: 
  (dropped 0, overlimits 0 requeues 0) 
  backlog 0b 0p requeues 0
-  deficit 1448 count 0 lastcount 0 ldelay 4.59ms
-class fq_codel 130:2d7 parent 130: 
+  deficit 491 count 2 lastcount 2 ldelay 9.68ms
+class fq_codel 110:16 parent 110: 
  (dropped 0, overlimits 0 requeues 0) 
  backlog 0b 0p requeues 0
-  deficit -10041 count 1 lastcount 1 ldelay 8.09ms
-class fq_codel 110:22e parent 110: 
- (dropped 0, overlimits 0 requeues 0) 
- backlog 0b 0p requeues 0
-  deficit -1060 count 0 lastcount 0 ldelay 1us
-
----
-
-Counters after 2nd test:
-
-$ docker exec router1 tc -s qdisc show dev eth1
+  deficit -1060 count 0 lastcount 0 ldelay 0us
 qdisc htb 1: root refcnt 17 r2q 10 default 0x30 direct_packets_stat 0 direct_qlen 1000
- Sent 932991423 bytes 619934 pkt (dropped 3414, overlimits 151950 requeues 0) 
+ Sent 1056577474 bytes 702524 pkt (dropped 3793, overlimits 165328 requeues 0) 
  backlog 0b 0p requeues 0
 qdisc fq_codel 120: parent 1:20 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
- Sent 234748194 bytes 157553 pkt (dropped 0, overlimits 0 requeues 0) 
+ Sent 257254598 bytes 172657 pkt (dropped 0, overlimits 0 requeues 0) 
  backlog 0b 0p requeues 0
-  maxpacket 1490 drop_overlimit 0 new_flow_count 4 ecn_mark 0
+  maxpacket 1490 drop_overlimit 0 new_flow_count 3 ecn_mark 0
   new_flows_len 0 old_flows_len 1
 qdisc fq_codel 130: parent 1:30 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
- Sent 609485189 bytes 402807 pkt (dropped 3414, overlimits 0 requeues 0) 
+ Sent 643681670 bytes 425404 pkt (dropped 3793, overlimits 0 requeues 0) 
  backlog 0b 0p requeues 0
-  maxpacket 68130 drop_overlimit 0 new_flow_count 83 ecn_mark 0
-  new_flows_len 1 old_flows_len 1
+  maxpacket 68130 drop_overlimit 0 new_flow_count 96 ecn_mark 0
+  new_flows_len 0 old_flows_len 1
 qdisc fq_codel 110: parent 1:10 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
- Sent 88758040 bytes 59574 pkt (dropped 0, overlimits 0 requeues 0) 
+ Sent 155641206 bytes 104463 pkt (dropped 0, overlimits 0 requeues 0) 
  backlog 0b 0p requeues 0
-  maxpacket 1490 drop_overlimit 0 new_flow_count 5 ecn_mark 0
+  maxpacket 1490 drop_overlimit 0 new_flow_count 6 ecn_mark 0
   new_flows_len 0 old_flows_len 1
