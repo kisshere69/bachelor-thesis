@@ -1,59 +1,74 @@
-$ docker exec router1 tc -s qdisc show dev eth1
-qdisc htb 1: root refcnt 17 r2q 10 default 0x30 direct_packets_stat 0 direct_qlen 1000
- Sent 713950923 bytes 475690 pkt (dropped 2694, overlimits 121312 requeues 0) 
- backlog 0b 0p requeues 0
-qdisc fq_codel 120: parent 1:20 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
- Sent 180081584 bytes 120864 pkt (dropped 0, overlimits 0 requeues 0) 
- backlog 0b 0p requeues 0
-  maxpacket 1490 drop_overlimit 0 new_flow_count 4 ecn_mark 0
-  new_flows_len 0 old_flows_len 1
-qdisc fq_codel 130: parent 1:30 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
- Sent 461836595 bytes 306478 pkt (dropped 2694, overlimits 0 requeues 0) 
- backlog 0b 0p requeues 0
-  maxpacket 68130 drop_overlimit 0 new_flow_count 903 ecn_mark 0
-  new_flows_len 0 old_flows_len 1
-qdisc fq_codel 110: parent 1:10 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
- Sent 72032744 bytes 48348 pkt (dropped 0, overlimits 0 requeues 0) 
- backlog 0b 0p requeues 0
-  maxpacket 1490 drop_overlimit 0 new_flow_count 4 ecn_mark 0
-  new_flows_len 0 old_flows_len 1
-
----
-
-$ docker exec router1 tc -s class show dev eth1
+]633;E;{   echo "HTB TEST 3 REPEAT - POST-CONDITIONS"\x3b   date -Ins\x3b   docker exec router1 tc -s class show dev eth1\x3b   docker exec router1 tc -s qdisc show dev eth1\x3b   docker exec router1 tc filter show dev eth1\x3b } > measurements/htb-qos-tests/htb-test-3-post-conditions.txt;c6fbcebe-2db2-4232-88cb-776639d9fc7b]633;CHTB TEST 3 REPEAT - POST-CONDITIONS
+2026-12-10T11:22:54,085313400+02:00
 class htb 1:1 root rate 20Mbit ceil 20Mbit burst 1600b cburst 1600b
- Sent 713950923 bytes 475690 pkt (dropped 0, overlimits 49659 requeues 0) 
+ Sent 1409019438 bytes 937062 pkt (dropped 0, overlimits 90561 requeues 0) 
  backlog 0b 0p requeues 0
- lended: 49241 borrowed: 0 giants: 0
- tokens: -46984 ctokens: -46984
+ lended: 90205 borrowed: 0 giants: 0
+ tokens: -22 ctokens: -22
 
 class htb 1:10 parent 1:1 leaf 110: prio 0 rate 5Mbit ceil 20Mbit burst 1600b cburst 1600b
- Sent 72032744 bytes 48348 pkt (dropped 0, overlimits 0 requeues 0) 
+ Sent 191657578 bytes 128637 pkt (dropped 0, overlimits 0 requeues 0) 
  backlog 0b 0p requeues 0
- lended: 48348 borrowed: 0 giants: 0
+ lended: 128637 borrowed: 0 giants: 0
  tokens: 2750 ctokens: 687
 
 class htb 1:20 parent 1:1 leaf 120: prio 1 rate 10Mbit ceil 20Mbit burst 1600b cburst 1600b
- Sent 180081584 bytes 120864 pkt (dropped 0, overlimits 0 requeues 0) 
+ Sent 347295390 bytes 233089 pkt (dropped 0, overlimits 0 requeues 0) 
  backlog 0b 0p requeues 0
- lended: 120864 borrowed: 0 giants: 0
+ lended: 233089 borrowed: 0 giants: 0
  tokens: 1375 ctokens: 687
 
 class htb 1:30 parent 1:1 leaf 130: prio 2 rate 5Mbit ceil 20Mbit burst 1600b cburst 1600b
- Sent 461836595 bytes 306478 pkt (dropped 0, overlimits 71653 requeues 0) 
+ Sent 870066470 bytes 575336 pkt (dropped 0, overlimits 133020 requeues 0) 
  backlog 0b 0p requeues 0
- lended: 31353 borrowed: 49241 giants: 0
- tokens: -157022 ctokens: -37897
+ lended: 58893 borrowed: 90205 giants: 0
+ tokens: -41678 ctokens: 9241
 
-class fq_codel 120:10a parent 120: 
+class fq_codel 120:4c parent 120: 
  (dropped 0, overlimits 0 requeues 0) 
  backlog 0b 0p requeues 0
-  deficit -92 count 0 lastcount 0 ldelay 1us
-class fq_codel 130:2c5 parent 130: 
+  deficit -92 count 0 lastcount 0 ldelay 0us
+class fq_codel 130:121 parent 130: 
  (dropped 0, overlimits 0 requeues 0) 
  backlog 0b 0p requeues 0
-  deficit -6299 count 3 lastcount 2 ldelay 7.5ms
-class fq_codel 110:119 parent 110: 
+  deficit 491 count 3 lastcount 1 ldelay 8.88ms
+class fq_codel 110:1a2 parent 110: 
  (dropped 0, overlimits 0 requeues 0) 
  backlog 0b 0p requeues 0
-  deficit -670 count 0 lastcount 0 ldelay 1us
+  deficit -670 count 0 lastcount 0 ldelay 0us
+qdisc htb 1: root refcnt 17 r2q 10 default 0x30 direct_packets_stat 0 direct_qlen 1000
+ Sent 1409019438 bytes 937062 pkt (dropped 5123, overlimits 223581 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc fq_codel 120: parent 1:20 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+ Sent 347295390 bytes 233089 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+  maxpacket 1490 drop_overlimit 0 new_flow_count 5 ecn_mark 0
+  new_flows_len 0 old_flows_len 1
+qdisc fq_codel 130: parent 1:30 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+ Sent 870066470 bytes 575336 pkt (dropped 5123, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+  maxpacket 68130 drop_overlimit 0 new_flow_count 456 ecn_mark 0
+  new_flows_len 0 old_flows_len 1
+qdisc fq_codel 110: parent 1:10 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+ Sent 191657578 bytes 128637 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+  maxpacket 1490 drop_overlimit 0 new_flow_count 8 ecn_mark 0
+  new_flows_len 0 old_flows_len 1
+filter parent 1: protocol ip pref 10 flower chain 0 
+filter parent 1: protocol ip pref 10 flower chain 0 handle 0x1 classid 1:10 
+  eth_type ipv4
+  ip_proto udp
+  dst_port 5201
+  not_in_hw
+filter parent 1: protocol ip pref 20 flower chain 0 
+filter parent 1: protocol ip pref 20 flower chain 0 handle 0x1 classid 1:20 
+  eth_type ipv4
+  ip_proto udp
+  dst_port 5202
+  not_in_hw
+filter parent 1: protocol ip pref 30 flower chain 0 
+filter parent 1: protocol ip pref 30 flower chain 0 handle 0x1 classid 1:30 
+  eth_type ipv4
+  ip_proto tcp
+  dst_port 5203
+  not_in_hw
