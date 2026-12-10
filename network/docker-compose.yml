@@ -20,6 +20,7 @@ services:
         ipv4_address: 192.168.10.254
       transit:
         ipv4_address: 10.0.0.2
+    restart: unless-stopped
 
 
   router2:
@@ -41,8 +42,28 @@ services:
         ipv4_address: 10.0.0.3
       server-lan:
         ipv4_address: 192.168.20.254
+    restart: unless-stopped
 
-
+  router3:
+    image: network-router:v1
+    container_name: router3
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    sysctls:
+      net.ipv4.ip_forward: "1"
+    command:
+      - /bin/sh
+      - -c
+      - |
+        ip route replace 192.168.20.0/24 via 10.0.0.3
+        exec sleep infinity
+    networks:
+      client-lan:
+        ipv4_address: 192.168.10.253
+      transit:
+        ipv4_address: 10.0.0.4
+    restart: unless-stopped
 
   client1:
     image: network-router:v1
