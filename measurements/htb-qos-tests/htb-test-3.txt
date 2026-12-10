@@ -69,75 +69,96 @@ QoS Test 3. Concurrent Traffic under HTB QoS. Formal Test.
    Indicator              Real-time    Interactive    Bulk
                           (UDP)        (UDP)          (TCP)
    -----------------------------------------------------------------------
-   Sender throughput      ~2.000       ~5.000         12.373 Mbit/s
-   Receiver throughput    1.9999       4.9998         12.389 Mbit/s
+   Sender throughput      ~2.000       ~5.000         12.454 Mbit/s
+   Receiver throughput    1.9999       4.9996         12.405 Mbit/s
    Packet loss             0%           0%             N/A
-   Jitter                  0.0109 ms    0.0096 ms      N/A
-   TCP retransmissions     N/A          N/A            2,937
-   TCP mean RTT            N/A          N/A            9.463 ms
+   Jitter                  0.0102 ms    0.0083 ms      N/A
+   TCP retransmissions     N/A          N/A            3,044
+   TCP mean RTT            N/A          N/A            9.811 ms
    -----------------------------------------------------------------------
 
-   Combined receiver throughput: approximately 19.389 Mbit/s.
+   Combined receiver throughput: approximately 19.405 Mbit/s.
 
 7. Ping results during simultaneous traffic:
    -----------------------------------------------------------------------
    Indicator                         Result
    -----------------------------------------------------------------------
    Packets transmitted               325
-   Packets received                  325
-   Packet loss                       0%
-   Minimum RTT                       0.065 ms
-   Average RTT                       2.383 ms
-   Maximum RTT                       8.228 ms
-   RTT standard deviation (mdev)      1.639 ms
+   Packets received                  324
+   Packet loss                       0.3077%
+   Minimum RTT                       0.057 ms
+   Average RTT                       2.422 ms
+   Maximum RTT                       9.448 ms
+   RTT standard deviation (mdev)      1.706 ms
    -----------------------------------------------------------------------
 
-8. HTB class counters after the test:
+8. HTB class counters in the post-test snapshot:
    -----------------------------------------------------------------------
-   Class          Sent bytes      Sent packets    Overlimits   Class drops
+   Class          Sent bytes       Sent packets    Overlimits   Class drops
    -----------------------------------------------------------------------
-   Root (1:1)     713,950,923     475,690         49,659       0
-   Real-time      72,032,744      48,348          0            0
-   Interactive    180,081,584     120,864         0            0
-   Bulk           461,836,595     306,478         71,653       0
+   Root (1:1)     1,409,019,438    937,062         90,561       0
+   Real-time      191,657,578      128,637         0            0
+   Interactive    347,295,390      233,089         0            0
+   Bulk           870,066,470      575,336         133,020      0
    -----------------------------------------------------------------------
 
    HTB borrowing:
    Real-time:   0 borrowed
    Interactive: 0 borrowed
-   Bulk:        49,241 borrowed
+   Bulk:        90,205 borrowed
 
    FQ-CoDel leaf qdisc drops (post-test cumulative counters):
    Real-time:   0
    Interactive: 0
-   Bulk:        2,694
+   Bulk:        5,123
 
-   The pre-test Bulk FQ-CoDel counter was 670 drops. Therefore, the
-   observed increase during the test interval was 2,024 drops.
-   No increase was recorded in the Real-time or Interactive queues.
+   The pre-test Bulk FQ-CoDel counter was 4,455 drops. Therefore, the
+   observed increase between the pre-test and post-test snapshots was
+   668 drops. No increase was recorded in the Real-time or Interactive
+   queues.
 
-9. HTB counter deltas during the test:
+   All HTB classes and FQ-CoDel queues had zero backlog in the
+   post-test snapshot.
+
+9. HTB counter deltas between pre-test and post-test snapshots:
    -----------------------------------------------------------------------
    Class          Delta bytes     Delta packets
    -----------------------------------------------------------------------
-   Root (1:1)     528,518,248     352,168
-   Real-time      54,024,558      36,261
-   Interactive    135,061,188     90,648
-   Bulk           339,432,502     225,259
+   Root (1:1)     176,554,019     117,640
+   Real-time      18,008,186      12,087
+   Interactive    45,020,396      30,216
+   Bulk           113,525,437     75,337
    -----------------------------------------------------------------------
 
    The child-class byte and packet deltas exactly match the root HTB
-   counter deltas. However, the byte deltas are substantially higher
-   than the traffic volumes reported by the corresponding iperf3 runs.
-   The counter interval may have included additional traffic or test
-   activity. These deltas are retained as diagnostic observations and
-   must not be used as exact per-test throughput measurements.
+   counter deltas.
 
-10. Notes:
-    - All three traffic streams were classified into their configured
-      HTB classes.
+   The Bulk FQ-CoDel drop counter increased by 668 packets. The
+   Real-time and Interactive queues recorded no additional drops.
+
+   However, the pre-test snapshot was recorded at 11:09:32, while the
+   traffic streams started at approximately 11:17:49 and the post-test
+   snapshot was recorded at 11:22:54. Therefore, the counter interval
+   covered approximately 13 minutes and 22 seconds, rather than only
+   the 65-second test.
+
+   These counter deltas may include traffic outside the test interval
+   and must not be interpreted as exact per-test traffic volumes or
+   throughput measurements.
+
+   10. Notes:
+    - All three traffic streams were executed concurrently. The four
+      test commands, including ping, were launched within approximately
+      three seconds of one another.
+    - All three traffic streams achieved their configured traffic
+      profiles, with a combined receiver throughput of approximately
+      19.405 Mbit/s.
     - iperf3 reported no UDP packet loss for either UDP stream.
+    - Ping recorded 0.3077% packet loss during simultaneous traffic.
     - FQ-CoDel recorded new drops only in the Bulk queue.
     - HTB overlimits are shaping/scheduling events, not packet loss.
     - HTB borrowing was observed in the Bulk class.
-    - The HTB byte-counter deltas require the qualification in Section 9.
+    - Child-class counter deltas matched the root counter deltas.
+      However, the snapshot interval was longer than the actual test
+      duration, so these deltas cannot be attributed exclusively to
+      the 65-second test.
