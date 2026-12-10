@@ -145,95 +145,81 @@ Comparison with Baseline Test 4:
 
 5. FORMAL QoS TEST 4 — CONTROLLED REPEAT
 
-The four commands were started within approximately 2–3 seconds.
-The iperf3 JSON timestamps confirm that the three traffic tests began
-within a 2-second window:
-- Real-time start: 19:29:22 UTC.
-- Interactive start: 19:29:23 UTC.
-- Bulk start: 19:29:24 UTC.
-
-All three tests used iperf3 3.19.1, 65 seconds, and a 5-second warm-up
-omission. The protocol, destination ports, and offered loads match
-the intended test configuration.
+The four test commands were started within approximately 5 seconds.
+The latest iperf3 JSON files confirm that the Interactive and Bulk
+traffic tests used iperf3 3.19.1, a 65-second duration, and a 5-second
+warm-up omission. The Real-time values below are retained from the
+previously documented Test 4 result; no replacement Real-time JSON
+result was included with the latest two updated files.
 
 Results:
-- Real-time UDP receiver: 1.99986 Mbit/s.
-- Real-time jitter: 0.00613 ms.
-- Real-time packet loss: 0% (11,222 received packets).
-- Interactive UDP receiver: 4.99969 Mbit/s.
-- Interactive jitter: 0.00822 ms.
+- Real-time UDP receiver: approximately 1.9999 Mbit/s (retained from
+  the previously documented Test 4 result).
+- Real-time jitter: 0.0061 ms; packet loss: 0%.
+- Interactive UDP receiver: 5.0000 Mbit/s.
+- Interactive jitter: 0.008694 ms.
 - Interactive packet loss: 0% (28,056 received packets).
-- Bulk TCP receiver: 12.3569 Mbit/s.
-- Bulk TCP sender throughput: 12.3086 Mbit/s.
-- TCP retransmissions: 2,970.
-- Mean TCP RTT: approximately 9.787 ms.
-- Aggregate receiver throughput: approximately 19.3565 Mbit/s.
+- Bulk TCP receiver: 12.2434 Mbit/s.
+- Bulk TCP sender throughput: 12.2764 Mbit/s.
+- TCP retransmissions: 3,032.
+- Mean TCP RTT: approximately 9.845 ms.
+- Aggregate receiver throughput: approximately 19.2433 Mbit/s
+  (1.9999 + 5.0000 + 12.2434 Mbit/s).
 
 Ping during Test 4:
-- 325 packets transmitted, 323 received.
-- Packet loss: 0.615%.
-- Min/avg/max RTT: 0.214/2.611/7.728 ms.
-- mdev: 1.736 ms.
+- 325 packets transmitted, 319 received.
+- Packet loss: 1.846%.
+- Min/avg/max RTT: 0.051/2.339/8.800 ms.
+- mdev: 1.951 ms.
 
-The two missing ping replies are visible as gaps in the ICMP sequence
-numbers. This is a small amount of loss, but it should be reported
-rather than rounded to zero.
+Six ICMP replies were missing. This loss should be reported rather
+than rounded to zero.
 
-Test 4 confirms the repeatability of the main QoS observations:
-both UDP classes again delivered their configured rates with zero
-iperf3 packet loss and very low jitter. Bulk TCP throughput and
-retransmission count were close to Test 3. Ping average RTT was also
-close to Test 3 (2.611 ms vs 2.383 ms), although Test 4 recorded two
-missing replies.
+The updated Test 4 results continue to show that both UDP classes
+delivered their configured rates with zero iperf3 packet loss and
+very low jitter. Bulk TCP receiver throughput is now 12.2434 Mbit/s,
+with 3,032 retransmissions and a mean TCP RTT of approximately
+9.845 ms. The combined receiver throughput is approximately
+19.2433 Mbit/s.
 
-The pre-test HTB snapshot confirms that the intended hierarchy,
-classes, filters, and FQ-CoDel leaf qdiscs were present before the
-repeat. The pre-test snapshot showed accumulated counters from earlier
-runs; therefore only counter deltas can be attributed to Test 4.
+The latest post-test HTB snapshot shows the following cumulative
+counters:
+- HTB root: 1,761,696,385 bytes and 1,171,751 packets.
+- Real-time class 1:10: 227,673,950 bytes and 152,811 packets.
+- Interactive class 1:20: 437,336,182 bytes and 293,521 packets.
+- Bulk class 1:30: 1,096,686,253 bytes and 725,419 packets.
+- HTB class-level dropped counters: 0 in all three child classes.
+- FQ-CoDel leaf drops: Real-time 0; Interactive 0; Bulk 6,439.
+- The root qdisc also reports 6,439 drops; this is the aggregate
+  count corresponding to the Bulk leaf drops, not an additional set.
+- All class and leaf-qdisc backlogs were zero in the post-test snapshot.
+- Bulk borrowed counter: 113,423 (cumulative).
 
-The post-test snapshot gives the following Test 4 counter deltas:
-- HTB root: +176,054,344 bytes and +117,310 packets.
-- Real-time class 1:10: +18,008,186 bytes and +12,087 packets.
-- Interactive class 1:20: +45,020,396 bytes and +30,216 packets.
-- Bulk class 1:30: +113,025,762 bytes and +75,007 packets.
-- The three child-class byte and packet deltas sum exactly to the
-  HTB root deltas.
-- Bulk class borrowed counter increased by 11,861; its overlimits
-  counter increased by 17,226.
-- HTB root overlimits increased by 11,936.
-- Root qdisc drops increased from 2,694 to 3,353: +659.
-  The Bulk FQ-CoDel drop counter also increased by +659, while the
-  Real-time and Interactive FQ-CoDel drop counters remained at zero.
-- HTB class-level dropped counters remained zero. The 659 drops above
-  are reported by the Bulk FQ-CoDel leaf qdisc, not by the HTB class
-  dropped field.
-
-These deltas confirm that all three traffic classes carried traffic
-during Test 4, Bulk borrowed unused bandwidth, and the additional
-queue drops were confined to the Bulk FQ-CoDel queue. The counters
-are cumulative snapshots, so the deltas—not the post-test totals—are
-the Test 4-specific values.
+The latest file set does not include a matching pre-test counter
+snapshot for this run. Therefore these cumulative post-test values
+must not be presented as Test 4-specific deltas or used to attribute
+all 6,439 Bulk FQ-CoDel drops to this individual run.
 
 6. COMPARISON OF THE FORMAL 65-SECOND RUNS
 
 The table below compares Baseline Test 4 with QoS Tests 3 and 4.
 
-----------------------------------------------------------------------
-Metric                         Baseline TBF   QoS Test 3   QoS Test 4
-----------------------------------------------------------------------
-Real-time UDP throughput       1.997 Mbit/s   1.9999       1.9999
-Real-time UDP jitter           2.427 ms       0.0109       0.0061
-Real-time UDP packet loss      0.125%         0%           0%
-Interactive UDP throughput     4.995 Mbit/s   4.9998       4.9997
-Interactive UDP jitter         1.911 ms       0.0096       0.0082
-Interactive UDP packet loss    0.100%         0%           0%
-Bulk TCP throughput            12.460 Mbit/s  12.3892      12.3569
-TCP retransmissions            273            2,937        2,970
-Mean TCP RTT                   54.523 ms      9.463 ms     9.787 ms
-Ping average RTT               49.216 ms      2.383 ms     2.611 ms
-Ping packet loss               0%             0%           0.615%
-Aggregate receiver throughput  19.452 Mbit/s  19.372       19.3565
-
+---------------------------------------------------------------------------------------
+Metric                         		   Baseline TBF   	QoS Test 3   	QoS Test 4
+---------------------------------------------------------------------------------------
+Real-time UDP throughput       1.997 Mbit/s   	1.9999       	1.9999
+Real-time UDP jitter           	   2.427 ms       	0.0109       	0.0061
+Real-time UDP packet loss       0.125%         		0%             	0%
+Interactive UDP throughput     4.995 Mbit/s   	4.9998       	5.0000
+Interactive UDP jitter                1.911 ms       		0.0096       	0.008694
+Interactive UDP packet loss      0.100%         		0%           	0%
+Bulk TCP throughput            	  12.460 Mbit/s  	12.3892      	12.2434
+TCP retransmissions            	  273            		2,937        	3,032
+Mean TCP RTT                   	  54.523 ms      	9.463 ms     	9.845 ms
+Ping average RTT                     49.216 ms      	2.383 ms     	2.339 ms
+Ping packet loss               	  0%             		0%           	1.846%
+Receiver throughput  		  19.452 Mbit/s    19.372       		19.2433
+---------------------------------------------------------------------------------------
 
 7. INTERPRETATION
 
@@ -277,7 +263,7 @@ single-point reference. The QoS runs support the observation of low
 RTT under load in this local testbed, but the magnitude of improvement
 relative to Baseline should be presented with this measurement caveat.
 
-QoS Test 4 also recorded 0.615% ICMP packet loss, whereas Test 3
+QoS Test 4 recorded 1.846% ICMP packet loss, whereas Test 3
 recorded none. This difference should be retained in the report;
 the ICMP result is not identical across the two QoS repetitions.
 
@@ -290,11 +276,13 @@ bandwidth. FQ-CoDel drops observed in earlier validation snapshots
 were concentrated in the Bulk class, while Real-time and Interactive
 leaf qdiscs recorded no additional drops.
 
-For Test 4, the pre/post counter snapshots show traffic in all
-three HTB classes. Bulk borrowed an additional 11,861 units according
-to the HTB borrowed counter. The Bulk FQ-CoDel drop counter increased
-by 659; the other two leaf qdiscs recorded no drops during this run.
-The HTB class-level dropped counters remained zero.
+The latest Test 4 post-test snapshot shows traffic accounted for in
+all three HTB classes. The cumulative Bulk borrowed counter was
+113,423. The Bulk FQ-CoDel leaf reported 6,439 cumulative drops,
+while the Real-time and Interactive leaves reported none. HTB
+class-level dropped counters remained zero. Because a matching
+pre-test snapshot for this latest run is unavailable, these figures
+cannot be interpreted as Test 4-specific counter increments.
 
 8. LIMITATIONS AND METHODOLOGICAL NOTES
 
@@ -315,13 +303,14 @@ The HTB class-level dropped counters remained zero.
 4. The Baseline Test 4 ping series contains an unusual latency
    transition. The average RTT comparison must be qualified.
 
-5. QoS Test 4 had two missing ICMP replies (0.615% loss). This should
+5. QoS Test 4 had six missing ICMP replies (1.846% loss). This should
    be acknowledged even though both UDP iperf3 streams had zero loss.
 
 6. HTB and qdisc counters are cumulative unless explicitly reset.
    Counter differences must be calculated from matching pre-test and
-   post-test snapshots. Test 4 has both snapshots; its reported
-   counter changes are calculated as post-test minus pre-test values.
+   post-test snapshots. The latest Test 4 update has a post-test
+   snapshot but no matching pre-test snapshot, so only cumulative
+   post-test totals are reported; they are not attributed to this run.
 
 7. iperf3 throughput represents application-level measurements,
    whereas tc counters account for packets at the queue/interface
@@ -331,10 +320,10 @@ The HTB class-level dropped counters remained zero.
 
 The experiments demonstrate that the implemented HTB-based QoS
 configuration with FQ-CoDel successfully classifies and carries three
-simultaneous traffic types through the 20 Mbit/s bottleneck. Test 4's
-counter deltas independently confirm activity in all three classes;
-the Bulk class borrowed unused bandwidth, while additional FQ-CoDel
-drops occurred only in the Bulk queue.
+simultaneous traffic types through the 20 Mbit/s bottleneck. The latest Test 4 post-test counters show activity in all three
+classes and cumulative Bulk borrowing. They also show cumulative
+FQ-CoDel drops in the Bulk queue only; without a matching pre-test
+snapshot, the drops cannot be attributed specifically to Test 4.
 
 The clearest positive outcome concerns Real-time and Interactive UDP:
 both classes consistently achieved their configured rates, with
@@ -349,7 +338,8 @@ Consequently, the QoS configuration did not improve every measured
 metric, and the TCP trade-off must be included in the thesis analysis.
 
 Ping measurements during the two QoS runs were stable and low on
-average (2.383–2.611 ms), but Test 4 recorded 0.615% ICMP packet loss.
+average (2.383 ms and 2.339 ms), but Test 4 recorded 1.846% ICMP
+packet loss.
 The unusually high and non-stationary Baseline Test 4 ping series
 limits the strength of a direct latency comparison.
 
