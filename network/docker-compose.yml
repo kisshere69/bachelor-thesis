@@ -21,6 +21,8 @@ services:
       transit:
         ipv4_address: 10.0.0.2
     restart: unless-stopped
+    volumes:
+      - /home/nikita/keepalived-config/router1.conf:/etc/keepalived/keepalived.conf:ro
 
 
   router2:
@@ -64,6 +66,8 @@ services:
       transit:
         ipv4_address: 10.0.0.4
     restart: unless-stopped
+    volumes:
+      - /home/nikita/keepalived-config/router3.conf:/etc/keepalived/keepalived.conf:ro
 
   client1:
     image: network-router:v1
@@ -75,7 +79,7 @@ services:
       - /bin/sh
       - -c
       - |
-        ip route replace default via 192.168.10.254
+        ip route replace default via 192.168.10.250
         exec sleep infinity
     networks:
       client-lan:
@@ -92,7 +96,7 @@ services:
       - /bin/sh
       - -c
       - |
-        ip route replace default via 192.168.10.254
+        ip route replace default via 192.168.10.250
         exec sleep infinity
     networks:
       client-lan:
@@ -108,7 +112,7 @@ services:
       - /bin/sh
       - -c
       - |
-        ip route replace default via 192.168.10.254
+        ip route replace default via 192.168.10.250
         exec sleep infinity
     networks:
       client-lan:
