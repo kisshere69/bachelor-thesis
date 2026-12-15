@@ -7,6 +7,7 @@ RUN apk add --no-cache \
     tcpdump \
     iperf3 \
     traceroute \
-    bash
+    bash \
+    keepalived
 
 CMD ["sleep", "infinity"]
