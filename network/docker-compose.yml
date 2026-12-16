@@ -18,8 +18,10 @@ services:
     networks:
       client-lan:
         ipv4_address: 192.168.10.254
+        interface_name: eth0
       transit:
         ipv4_address: 10.0.0.2
+        interface_name: eth1
     restart: unless-stopped
     volumes:
       - /home/nikita/keepalived-config/router1.conf:/etc/keepalived/keepalived.conf:ro
@@ -63,8 +65,10 @@ services:
     networks:
       client-lan:
         ipv4_address: 192.168.10.253
+        interface_name: eth0
       transit:
         ipv4_address: 10.0.0.4
+        interface_name: eth1
     restart: unless-stopped
     volumes:
       - /home/nikita/keepalived-config/router3.conf:/etc/keepalived/keepalived.conf:ro
