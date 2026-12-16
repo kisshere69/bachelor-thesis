@@ -1,0 +1,75 @@
+=== QDISC ===
+qdisc htb 1: root refcnt 17 r2q 10 default 0x30 direct_packets_stat 0 direct_qlen 1000
+ Sent 327669158 bytes 221479 pkt (dropped 1272, overlimits 59468 requeues 0) 
+ backlog 10598b 2p requeues 0
+qdisc fq_codel 120: parent 1:20 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+ Sent 84317610 bytes 56589 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+  maxpacket 1490 drop_overlimit 0 new_flow_count 1 ecn_mark 0
+  new_flows_len 0 old_flows_len 1
+qdisc fq_codel 130: parent 1:30 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+ Sent 209625398 bytes 142255 pkt (dropped 1272, overlimits 0 requeues 0) 
+ backlog 10598b 2p requeues 0
+  maxpacket 13626 drop_overlimit 0 new_flow_count 3935 ecn_mark 0 memory_used 12056
+  new_flows_len 0 old_flows_len 1
+qdisc fq_codel 110: parent 1:10 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+ Sent 33726150 bytes 22635 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+  maxpacket 1490 drop_overlimit 0 new_flow_count 1 ecn_mark 0
+  new_flows_len 0 old_flows_len 1
+=== CLASSES ===
+class htb 1:1 root rate 20Mbit ceil 20Mbit burst 1600b cburst 1600b
+ Sent 327679732 bytes 221486 pkt (dropped 0, overlimits 25098 requeues 0) 
+ backlog 0b 0p requeues 0
+ lended: 25190 borrowed: 0 giants: 0
+ tokens: -56021 ctokens: -56021
+
+class htb 1:10 parent 1:1 leaf 110: prio 0 rate 5Mbit ceil 20Mbit burst 1600b cburst 1600b
+ Sent 33727640 bytes 22636 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+ lended: 22636 borrowed: 0 giants: 0
+ tokens: 2750 ctokens: 687
+
+class htb 1:20 parent 1:1 leaf 120: prio 1 rate 10Mbit ceil 20Mbit burst 1600b cburst 1600b
+ Sent 84317610 bytes 56589 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+ lended: 56589 borrowed: 0 giants: 0
+ tokens: 1375 ctokens: 687
+
+class htb 1:30 parent 1:1 leaf 130: prio 2 rate 5Mbit ceil 20Mbit burst 1600b cburst 1600b
+ Sent 209634482 bytes 142261 pkt (dropped 0, overlimits 34372 requeues 0) 
+ backlog 10598b 3p requeues 0
+ lended: 15930 borrowed: 25190 giants: 0
+ tokens: -36199 ctokens: -46775
+
+class fq_codel 120:3e2 parent 120: 
+ (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+  deficit -1436 count 0 lastcount 0 ldelay 1us
+class fq_codel 130:3d5 parent 130: 
+ (dropped 0, overlimits 0 requeues 0) 
+ backlog 10598b 3p requeues 0
+  deficit -7570 count 1 lastcount 1 ldelay 9.57ms
+class fq_codel 110:2fb parent 110: 
+ (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+  deficit -262 count 0 lastcount 0 ldelay 1us
+=== FILTERS ===
+filter parent 1: protocol ip pref 10 flower chain 0 
+filter parent 1: protocol ip pref 10 flower chain 0 handle 0x1 classid 1:10 
+  eth_type ipv4
+  ip_proto udp
+  dst_port 5201
+  not_in_hw
+filter parent 1: protocol ip pref 20 flower chain 0 
+filter parent 1: protocol ip pref 20 flower chain 0 handle 0x1 classid 1:20 
+  eth_type ipv4
+  ip_proto udp
+  dst_port 5202
+  not_in_hw
+filter parent 1: protocol ip pref 30 flower chain 0 
+filter parent 1: protocol ip pref 30 flower chain 0 handle 0x1 classid 1:30 
+  eth_type ipv4
+  ip_proto tcp
+  dst_port 5203
+  not_in_hw
