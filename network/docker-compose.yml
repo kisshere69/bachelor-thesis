@@ -39,7 +39,7 @@ services:
       - /bin/sh
       - -c
       - |
-        ip route replace 192.168.10.0/24 via 10.0.0.2
+        ip route replace 192.168.10.0/24 via 10.0.0.5
         exec sleep infinity
     networks:
       transit:
