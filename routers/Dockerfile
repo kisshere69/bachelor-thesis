@@ -10,4 +10,8 @@ RUN apk add --no-cache \
     bash \
     keepalived
 
+COPY routers/entrypoint.sh /usr/local/bin/router-entrypoint
+
+RUN chmod +x /usr/local/bin/router-entrypoint
+
 CMD ["sleep", "infinity"]
