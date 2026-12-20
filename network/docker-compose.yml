@@ -2,19 +2,16 @@ name: network-lab
 
 services:
   router1:
-    image: network-router:v1
+    image: network-router:v2
     container_name: router1
     cap_add:
       - NET_ADMIN
       - NET_RAW
     sysctls:
       net.ipv4.ip_forward: "1"
-    command:
-      - /bin/sh
-      - -c
-      - |
-        ip route replace 192.168.20.0/24 via 10.0.0.3
-        exec sleep infinity
+    environment:
+      ROUTER_ROLE: router1
+    command: ["/usr/local/bin/router-entrypoint"]
     networks:
       client-lan:
         ipv4_address: 192.168.10.254
@@ -24,11 +21,11 @@ services:
         interface_name: eth1
     restart: unless-stopped
     volumes:
-      - /home/nikita/keepalived-config/router1.conf:/etc/keepalived/keepalived.conf:ro
+      - ./keepalived/router1.conf:/etc/keepalived/keepalived.conf:ro
 
 
   router2:
-    image: network-router:v1
+    image: network-router:v2
     container_name: router2
     cap_add:
       - NET_ADMIN
@@ -49,19 +46,16 @@ services:
     restart: unless-stopped
 
   router3:
-    image: network-router:v1
+    image: network-router:v2
     container_name: router3
     cap_add:
       - NET_ADMIN
       - NET_RAW
     sysctls:
       net.ipv4.ip_forward: "1"
-    command:
-      - /bin/sh
-      - -c
-      - |
-        ip route replace 192.168.20.0/24 via 10.0.0.3
-        exec sleep infinity
+    environment:
+      ROUTER_ROLE: router3
+    command: ["/usr/local/bin/router-entrypoint"]
     networks:
       client-lan:
         ipv4_address: 192.168.10.253
@@ -71,10 +65,10 @@ services:
         interface_name: eth1
     restart: unless-stopped
     volumes:
-      - /home/nikita/keepalived-config/router3.conf:/etc/keepalived/keepalived.conf:ro
+      - ./keepalived/router3.conf:/etc/keepalived/keepalived.conf:ro
 
   client1:
-    image: network-router:v1
+    image: network-router:v2
     container_name: client1
     cap_add:
       - NET_ADMIN
@@ -88,10 +82,11 @@ services:
     networks:
       client-lan:
         ipv4_address: 192.168.10.11
+    restart: unless-stopped
 
 
   client2:
-    image: network-router:v1
+    image: network-router:v2
     container_name: client2
     cap_add:
       - NET_ADMIN
@@ -105,9 +100,10 @@ services:
     networks:
       client-lan:
         ipv4_address: 192.168.10.12
+    restart: unless-stopped
 
   client3:
-    image: network-router:v1
+    image: network-router:v2
     container_name: client3
     cap_add:
       - NET_ADMIN
@@ -121,11 +117,11 @@ services:
     networks:
       client-lan:
         ipv4_address: 192.168.10.13
-
+    restart: unless-stopped
 
 
   server:
-    image: network-router:v1
+    image: network-router:v2
     container_name: server
     cap_add:
       - NET_ADMIN
@@ -139,7 +135,7 @@ services:
     networks:
       server-lan:
         ipv4_address: 192.168.20.10
-
+    restart: unless-stopped
 
 
 networks:
