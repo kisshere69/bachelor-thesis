@@ -8,8 +8,8 @@
 
 | Class / stream | Receiver throughput | Packet loss | Jitter | Other metrics |
 |---|---:|---:|---:|---|
-| Real-time (UDP) | 1.944 Mbit/s | 2.825% (317/11,223) | 0.488 ms | 0 out-of-order packets |
-| Interactive (UDP) | 4.861 Mbit/s | 2.784% (781/28,059) | 0.066 ms | 0 out-of-order packets |
+| Real-time (UDP) | 1.944 Mbit/s | 2.825%  | 0.488 ms | 0 out-of-order packets |
+| Interactive (UDP) | 4.861 Mbit/s | 2.784% | 0.066 ms | 0 out-of-order packets |
 | Bulk (TCP) | 12.534 Mbit/s | — | — | 2,756 retransmissions; mean RTT 8.660 ms |
 
 **Combined receiver throughput:** 19.339 Mbit/s.
