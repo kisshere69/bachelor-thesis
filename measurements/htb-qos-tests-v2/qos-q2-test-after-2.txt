@@ -1,0 +1,84 @@
+Q2 TEST 2 — AFTER MEASUREMENTS
+Timestamp: 2026-12-20T14:50:30,473764256+02:00
+
+========== HTB CLASS STATISTICS ==========
+class htb 1:1 root rate 20Mbit ceil 20Mbit burst 1600b cburst 1600b
+ Sent 176001626 bytes 117570 pkt (dropped 0, overlimits 248 requeues 0) 
+ backlog 0b 0p requeues 0
+ lended: 197 borrowed: 0 giants: 0
+ tokens: 9662 ctokens: 9662
+
+class htb 1:10 parent 1:1 leaf 802b: prio 0 rate 2Mbit ceil 20Mbit burst 1600b cburst 1600b
+ Sent 17514996 bytes 11756 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+ lended: 11749 borrowed: 7 giants: 0
+ tokens: -92694 ctokens: 687
+
+class htb 1:20 parent 1:1 leaf 802c: prio 1 rate 5Mbit ceil 20Mbit burst 1600b cburst 1600b
+ Sent 43785186 bytes 29387 pkt (dropped 0, overlimits 1 requeues 0) 
+ backlog 0b 0p requeues 0
+ lended: 29366 borrowed: 21 giants: 0
+ tokens: -36867 ctokens: 687
+
+class htb 1:30 parent 1:1 leaf 802d: prio 2 rate 13Mbit ceil 20Mbit burst 1600b cburst 1600b
+ Sent 114701444 bytes 76427 pkt (dropped 0, overlimits 20300 requeues 0) 
+ backlog 0b 0p requeues 0
+ lended: 23668 borrowed: 169 giants: 0
+ tokens: 14865 ctokens: 9662
+
+class fq_codel 802b:17b parent 802b: 
+ (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+  deficit -1044 count 1 lastcount 1 ldelay 9.4ms
+class fq_codel 802d:29 parent 802d: 
+ (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+  deficit 1352 count 0 lastcount 0 ldelay 1us
+class fq_codel 802d:2e8 parent 802d: 
+ (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+  deficit -7583 count 1 lastcount 1 ldelay 8.52ms
+class fq_codel 802c:275 parent 802c: 
+ (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+  deficit -306 count 1 lastcount 1 ldelay 1.45ms
+
+========== FQ-CoDel QDISC STATISTICS ==========
+qdisc htb 1: root refcnt 17 r2q 10 default 0x30 direct_packets_stat 0 direct_qlen 1000
+ Sent 176001626 bytes 117570 pkt (dropped 2010, overlimits 20549 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc fq_codel 802b: parent 1:10 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+ Sent 17514996 bytes 11756 pkt (dropped 331, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+  maxpacket 1490 drop_overlimit 0 new_flow_count 1 ecn_mark 0
+  new_flows_len 0 old_flows_len 1
+qdisc fq_codel 802d: parent 1:30 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+ Sent 114701444 bytes 76427 pkt (dropped 850, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+  maxpacket 68130 drop_overlimit 0 new_flow_count 436 ecn_mark 0
+  new_flows_len 0 old_flows_len 2
+qdisc fq_codel 802c: parent 1:20 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+ Sent 43785186 bytes 29387 pkt (dropped 829, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+  maxpacket 1490 drop_overlimit 0 new_flow_count 1 ecn_mark 0
+  new_flows_len 0 old_flows_len 1
+
+========== TRAFFIC CLASSIFICATION FILTERS ==========
+filter protocol ip pref 1 flower chain 0 
+filter protocol ip pref 1 flower chain 0 handle 0x1 classid 1:10 
+  eth_type ipv4
+  ip_proto udp
+  dst_port 5201
+  not_in_hw
+filter protocol ip pref 2 flower chain 0 
+filter protocol ip pref 2 flower chain 0 handle 0x1 classid 1:20 
+  eth_type ipv4
+  ip_proto udp
+  dst_port 5202
+  not_in_hw
+filter protocol ip pref 3 flower chain 0 
+filter protocol ip pref 3 flower chain 0 handle 0x1 classid 1:30 
+  eth_type ipv4
+  ip_proto tcp
+  dst_port 5203
+  not_in_hw
